@@ -36,26 +36,26 @@ function StockPortfolioTable() {
   const [stocks, setStocks] = useState<Stock[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [selectedInvoices, setSelectedInvoices] = useState<string[]>([])
-  const [ loading, setLoading ] = useState<boolean>(true)
-  const [ buyPrice, setBuyPrice ] = useState<number>(0)
-  const [ quantity, setQuantity ] = useState<number>(0)
-  const [ searchTerm, setSearchTerm ] = useState<string>('')
-  const [ searchedStocks, setSearchedStocks ] = useState<Stock[]>([])
-  const [ isSearching, setIsSearching ] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(true)
+  const [buyPrice, setBuyPrice] = useState<number>(0)
+  const [quantity, setQuantity] = useState<number>(0)
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [searchedStocks, setSearchedStocks] = useState<Stock[]>([])
+  const [isSearching, setIsSearching] = useState<boolean>(false)
 
 
-  const updateStockValues = async (data : Stock[]) => {
-    let pullCall : boolean;
-    const updatedStocks = data.map(async (stock : Stock) => {
-      const currentPrice : number = await getStockPrice(stock.ticker);
+  const updateStockValues = async (data: Stock[]) => {
+    let pullCall: boolean;
+    const updatedStocks = data.map(async (stock: Stock) => {
+      const currentPrice: number = await getStockPrice(stock.ticker);
 
-      if( stock.currentPrice !== currentPrice ) { pullCall = true }
+      if (stock.currentPrice !== currentPrice) { pullCall = true }
 
-      const totalValue : number = stock.quantity * currentPrice;
-      const profitLoss : number = totalValue - ( stock.quantity * stock.buyPrice );
+      const totalValue: number = stock.quantity * currentPrice;
+      const profitLoss: number = totalValue - (stock.quantity * stock.buyPrice);
       const profitLossPercentage = ((totalValue - stock.quantity * stock.buyPrice) / (stock.quantity * stock.buyPrice)) * 100;
 
-      if( pullCall === true ){
+      if (pullCall === true) {
         handlePutRequest({
           id: stock.id,
           name: stock.name,
@@ -86,12 +86,12 @@ function StockPortfolioTable() {
     setTimeout(() => {
       setLoading(false)
     }
-    , 2000)
+      , 2000)
     updateStockValues(stocks)
   }
 
-  const handlePutRequest = async (stock : Stock) => {
-    fetch(`https://hospitable-warmth-backend.up.railway.app/api/stocks/${stock.id}`, {
+  const handlePutRequest = async (stock: Stock) => {
+    fetch(`https://portfoliox-backend.railway.internal/api/stocks/${stock.id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -105,23 +105,23 @@ function StockPortfolioTable() {
     setTimeout(() => {
       setLoading(false)
     }
-    , 2000)
-    const response = await fetch(`https://hospitable-warmth-backend.up.railway.app/api/stocks`)
+      , 2000)
+    const response = await fetch(`https://portfoliox-backend.railway.internal/api/stocks`)
     const data = await response.json()
     updateStockValues(data);
-    
+
   }
 
   const deleteStock = async (id: string) => {
-    setStocks(stocks.filter(stock => stock.id !== id))    
-    await fetch(`https://hospitable-warmth-backend.up.railway.app/api/stocks/${id}`, {
+    setStocks(stocks.filter(stock => stock.id !== id))
+    await fetch(`https://portfoliox-backend.railway.internal/api/stocks/${id}`, {
       method: 'DELETE'
     })
   }
 
   const getStockPrice = async (ticker: string) => {
     setLoading(true)
-    const response = await fetch(`https://hospitable-warmth-backend.up.railway.app/api/stocks/${ticker}/price`)
+    const response = await fetch(`https://portfoliox-backend.railway.internal/api/stocks/${ticker}/price`)
     const data = await response.json()
     setLoading(false)
     return data.c
@@ -164,7 +164,7 @@ function StockPortfolioTable() {
 
   const handleSave = async (id: string) => {
     updateStockValues(stocks)
-    
+
     const stock = stocks.find(stock => stock.id === id)
 
     const sendingData = {
@@ -174,7 +174,7 @@ function StockPortfolioTable() {
       buyPrice: buyPrice === 0 ? stock?.buyPrice : buyPrice
     }
 
-    const rtn = await fetch(`https://hospitable-warmth-backend.up.railway.app/api/stocks/${id}`, {
+    const rtn = await fetch(`https://portfoliox-backend.railway.internal/api/stocks/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -212,11 +212,11 @@ function StockPortfolioTable() {
 
 
   return (
-    <>  
+    <>
       <h2 className="text-center mt-10 scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight transition-colors first:mt-0">
         Stats for your Stock Portfolio
       </h2>
-      <CardDetails/>
+      <CardDetails />
       <div className="space-y-4">
         <h2 className="text-center mt-10 scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight transition-colors first:mt-0">
           Current Stats for your Stock Portfolio
@@ -230,16 +230,16 @@ function StockPortfolioTable() {
           />
           {
             !isSearching ? (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 size="icon"
                 onClick={() => handleSearch()}
               >
                 <Search className="h-5 w-5" />
               </Button>
             ) : (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 size="icon"
                 onClick={() => (setIsSearching(false), setSearchTerm(''))}
               >
@@ -248,21 +248,21 @@ function StockPortfolioTable() {
             )
           }
           <Button variant="outline" size="icon"
-            onClick={() => navigate('/addStocks')} 
+            onClick={() => navigate('/addStocks')}
           >
             <Plus className="h-5 w-5" />
           </Button>
           <Button variant="outline" size="icon"
-              onClick={() => handleRefresh()}
-            >
-            <RefreshCw 
+            onClick={() => handleRefresh()}
+          >
+            <RefreshCw
               className="h-5 w-5"
             />
           </Button>
           {
             selectedInvoices.length > 0 && (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 size="icon"
                 onClick={() => handleSelectedDelete()}
               >
@@ -293,235 +293,235 @@ function StockPortfolioTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            { loading ? 
-            <>
-              <TableRow>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-6"/>
-                </TableCell>
-              </TableRow>
-            </>
-            : (
-              isSearching ? 
-              searchedStocks.map((stock) => (
-                <TableRow key={stock.id}>
+            {loading ?
+              <>
+                <TableRow>
                   <TableCell>
-                    <Checkbox
-                      checked={selectedInvoices.includes(stock.ticker)}
-                      onCheckedChange={() => handleCheckboxChange(stock.ticker)}
-                    />
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {stock.name}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {stock.ticker}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Input 
-                        type="number" 
-                        value={stock.quantity} 
-                        onChange={(e) => handleInputChange(e, stock.id, 'quantity')}
-                        className="w-20"
-                      />
-                    ) : stock.quantity}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Input 
-                        type="number" 
-                        value={stock.buyPrice}
-                        onChange={(e) => handleInputChange(e, stock.id, 'buyPrice')}
-                        className="w-20"
-                      />
-                    ) : `$${stock.buyPrice.toFixed(2)}`}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {`$${stock.currentPrice.toFixed(2)}`}
+                    <Skeleton className="h-6" />
                   </TableCell>
-                  <TableCell>${stock.totalValue.toFixed(2)}</TableCell>
-                  <TableCell
-                    className={`${stock.profitLoss < 0 ? "text-red-700" : "text-blue-700"}`} 
-                  >{stock.profitLoss < 0 ? `-$${(stock.profitLoss*-1).toFixed(2)}` : `$${(stock.profitLoss).toFixed(2)}`}</TableCell>
-                  <TableCell
-                    className={`${stock.profitLossPercentage < 0 ? "text-red-700" : "text-blue-700"}`} 
-                  >{stock.profitLossPercentage < 0 ? `-${(stock.profitLossPercentage*-1).toFixed(2)}` : `${(stock.profitLossPercentage).toFixed(2)}`}%</TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Button onClick={() => handleSave(stock.id)}>Save</Button>
-                    ) : (
-                      <div className="flex space-x-2">
-                        <Button variant="outline" size="icon" onClick={() => handleEdit(stock.id)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="icon" onClick={() => handleDelete(stock.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
                   </TableCell>
                 </TableRow>
-              ))
-              :
-              stocks.map((stock) => (
-                <TableRow key={stock.id}>
+                <TableRow>
                   <TableCell>
-                    <Checkbox
-                      checked={selectedInvoices.includes(stock.id)}
-                      onCheckedChange={() => handleCheckboxChange(stock.id)}
-                    />
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {stock.name}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {stock.ticker}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Input 
-                        type="number" 
-                        value={stock.quantity} 
-                        onChange={(e) => handleInputChange(e, stock.id, 'quantity')}
-                        className="w-20"
-                      />
-                    ) : stock.quantity}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Input 
-                        type="number" 
-                        value={stock.buyPrice}
-                        onChange={(e) => handleInputChange(e, stock.id, 'buyPrice')}
-                        className="w-20"
-                      />
-                    ) : `$${stock.buyPrice.toFixed(2)}`}
+                    <Skeleton className="h-6" />
                   </TableCell>
                   <TableCell>
-                    {`$${stock.currentPrice.toFixed(2)}`}
+                    <Skeleton className="h-6" />
                   </TableCell>
-                  <TableCell>${stock.totalValue.toFixed(2)}</TableCell>
-                  <TableCell
-                    className={`${stock.profitLoss < 0 ? "text-red-700" : "text-blue-700"}`} 
-                  >{stock.profitLoss < 0 ? `-$${(stock.profitLoss*-1).toFixed(2)}` : `$${(stock.profitLoss).toFixed(2)}`}</TableCell>
-                  <TableCell
-                    className={`${stock.profitLossPercentage < 0 ? "text-red-700" : "text-blue-700"}`} 
-                  >{stock.profitLossPercentage < 0 ? `-${(stock.profitLossPercentage*-1).toFixed(2)}` : `${(stock.profitLossPercentage).toFixed(2)}`}%</TableCell>
                   <TableCell>
-                    {editingId === stock.id ? (
-                      <Button onClick={() => handleSave(stock.id)}>Save</Button>
-                    ) : (
-                      <div className="flex space-x-2">
-                        <Button variant="outline" size="icon" onClick={() => handleEdit(stock.id)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="icon" onClick={() => handleDelete(stock.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
                   </TableCell>
                 </TableRow>
-              ))
-            )
-          }
+                <TableRow>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-6" />
+                  </TableCell>
+                </TableRow>
+              </>
+              : (
+                isSearching ?
+                  searchedStocks.map((stock) => (
+                    <TableRow key={stock.id}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selectedInvoices.includes(stock.ticker)}
+                          onCheckedChange={() => handleCheckboxChange(stock.ticker)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {stock.name}
+                      </TableCell>
+                      <TableCell>
+                        {stock.ticker}
+                      </TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Input
+                            type="number"
+                            value={stock.quantity}
+                            onChange={(e) => handleInputChange(e, stock.id, 'quantity')}
+                            className="w-20"
+                          />
+                        ) : stock.quantity}
+                      </TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Input
+                            type="number"
+                            value={stock.buyPrice}
+                            onChange={(e) => handleInputChange(e, stock.id, 'buyPrice')}
+                            className="w-20"
+                          />
+                        ) : `$${stock.buyPrice.toFixed(2)}`}
+                      </TableCell>
+                      <TableCell>
+                        {`$${stock.currentPrice.toFixed(2)}`}
+                      </TableCell>
+                      <TableCell>${stock.totalValue.toFixed(2)}</TableCell>
+                      <TableCell
+                        className={`${stock.profitLoss < 0 ? "text-red-700" : "text-blue-700"}`}
+                      >{stock.profitLoss < 0 ? `-$${(stock.profitLoss * -1).toFixed(2)}` : `$${(stock.profitLoss).toFixed(2)}`}</TableCell>
+                      <TableCell
+                        className={`${stock.profitLossPercentage < 0 ? "text-red-700" : "text-blue-700"}`}
+                      >{stock.profitLossPercentage < 0 ? `-${(stock.profitLossPercentage * -1).toFixed(2)}` : `${(stock.profitLossPercentage).toFixed(2)}`}%</TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Button onClick={() => handleSave(stock.id)}>Save</Button>
+                        ) : (
+                          <div className="flex space-x-2">
+                            <Button variant="outline" size="icon" onClick={() => handleEdit(stock.id)}>
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="outline" size="icon" onClick={() => handleDelete(stock.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                  :
+                  stocks.map((stock) => (
+                    <TableRow key={stock.id}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selectedInvoices.includes(stock.id)}
+                          onCheckedChange={() => handleCheckboxChange(stock.id)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {stock.name}
+                      </TableCell>
+                      <TableCell>
+                        {stock.ticker}
+                      </TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Input
+                            type="number"
+                            value={stock.quantity}
+                            onChange={(e) => handleInputChange(e, stock.id, 'quantity')}
+                            className="w-20"
+                          />
+                        ) : stock.quantity}
+                      </TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Input
+                            type="number"
+                            value={stock.buyPrice}
+                            onChange={(e) => handleInputChange(e, stock.id, 'buyPrice')}
+                            className="w-20"
+                          />
+                        ) : `$${stock.buyPrice.toFixed(2)}`}
+                      </TableCell>
+                      <TableCell>
+                        {`$${stock.currentPrice.toFixed(2)}`}
+                      </TableCell>
+                      <TableCell>${stock.totalValue.toFixed(2)}</TableCell>
+                      <TableCell
+                        className={`${stock.profitLoss < 0 ? "text-red-700" : "text-blue-700"}`}
+                      >{stock.profitLoss < 0 ? `-$${(stock.profitLoss * -1).toFixed(2)}` : `$${(stock.profitLoss).toFixed(2)}`}</TableCell>
+                      <TableCell
+                        className={`${stock.profitLossPercentage < 0 ? "text-red-700" : "text-blue-700"}`}
+                      >{stock.profitLossPercentage < 0 ? `-${(stock.profitLossPercentage * -1).toFixed(2)}` : `${(stock.profitLossPercentage).toFixed(2)}`}%</TableCell>
+                      <TableCell>
+                        {editingId === stock.id ? (
+                          <Button onClick={() => handleSave(stock.id)}>Save</Button>
+                        ) : (
+                          <div className="flex space-x-2">
+                            <Button variant="outline" size="icon" onClick={() => handleEdit(stock.id)}>
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="outline" size="icon" onClick={() => handleDelete(stock.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+              )
+            }
           </TableBody>
         </Table>
       </div>
     </>
-    
+
   )
 }
 

@@ -6,11 +6,11 @@ import { Link } from "react-router-dom"
 
 function Home() {
 
-  const [ sampleData, setSampleData ] = useState({})
+  const [sampleData, setSampleData] = useState({})
 
   useEffect(() => {
     const fetchData = async () => {
-      const res = await fetch(`https://hospitable-warmth-backend.up.railway.app/api/portfolio/distribution`)
+      const res = await fetch(`https://portfoliox-backend.railway.internal/api/portfolio/distribution`)
       const data = await res.json()
       setSampleData(data)
     }
@@ -34,10 +34,10 @@ function Home() {
             <CardDescription>Check Now</CardDescription>
           </CardHeader>
           <CardContent>
-              Visit the dashboard to get the status of your portfolio
-              <Button className="my-4">
-                <Link to="/dashboard">Go to Dashboard</Link>
-              </Button>
+            Visit the dashboard to get the status of your portfolio
+            <Button className="my-4">
+              <Link to="/dashboard">Go to Dashboard</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
